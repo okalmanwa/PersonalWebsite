@@ -2385,7 +2385,8 @@ main > article.wide .article-footer {
 }
 
 
-.research-index__title a{
+.research-index__title a,
+#research .research-index__title span{
   color: #6a1e1e!important;
   border-bottom: #6a1e1e;
   /* font-style: italic; */
