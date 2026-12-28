@@ -4,7 +4,10 @@
   const menu = document.getElementById('nav-menu');
   if (!nav || !burger || !menu) return;
 
+  const measureMenu = () => menu.style.setProperty('--menu-h', `${menu.scrollHeight}px`);
+
   const setOpen = (open) => {
+    if (open) measureMenu();
     nav.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
@@ -12,8 +15,26 @@
 
   burger.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
   menu.addEventListener('click', (e) => {
-    if (e.target.closest('a')) setOpen(false);
+    const link = e.target.closest('a');
+    if (!link || !nav.classList.contains('open')) return;
+
+    // closing pulls the page up by the menu's height, so aim same-page jumps
+    // at where the section will be once the menu is gone
+    const samePage = link.pathname === window.location.pathname;
+    const target = samePage && link.hash && document.getElementById(link.hash.slice(1));
+    if (target && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
+      e.preventDefault();
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const top =
+        target.getBoundingClientRect().top + window.scrollY - menu.offsetHeight - margin;
+      if (window.location.hash !== link.hash) history.pushState(null, '', link.hash);
+      window.scrollTo({ top });
+    }
+    setOpen(false);
   });
+  window.addEventListener('resize', () => {
+    if (nav.classList.contains('open')) measureMenu();
+  }, { passive: true });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') setOpen(false);
   });
